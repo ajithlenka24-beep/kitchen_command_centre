@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sweet Bakery - Kitchen Command Center</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream: '#FFF8F0',
+            blush: '#FFB5BA',
+            softPink: '#FFE4E6',
+            skyBlue: '#BAE6FD',
+            warmBrown: '#8B7355'
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    * { box-sizing: border-box; }
+    
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+    }
+    
+    @keyframes pulse-soft {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+    
+    .float-animation { animation: float 3s ease-in-out infinite; }
+    .pulse-urgent { animation: pulse-soft 1.5s ease-in-out infinite; }
+    
+    .cake-card {
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .cake-card:hover {
+      transform: translateY(-8px) scale(1.02);
+    }
+    
+    .big-button {
+      transition: all 0.2s ease;
+      touch-action: manipulation;
+    }
+    .big-button:active {
+      transform: scale(0.95);
+    }
+    
+    input, select {
+      font-size: 16px;
+    }
+    
+    .modal-backdrop {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0,0,0,0.5);
+      display: none;
+      z-index: 40;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .modal-backdrop.active {
+      display: flex;
+    }
+    
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #10b981;
+      color: white;
+      padding: 16px 24px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+      z-index: 50;
+      animation: slideUp 0.3s ease;
+    }
+    
+    @keyframes slideUp {
+      from { transform: translateX(-50%) translateY(100px); opacity: 0; }
+      to { transform: translateX(-50%) translateY(0); opacity: 1; }
+    }
+
+    nav {
+      background: #d2691e;
+      padding: 15px;
+      text-align: center;
+      position: sticky;
+      top: 0;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+      z-index: 20;
+    }
+    
+    nav a {
+      color: white;
+      margin: 0 15px;
+      text-decoration: none;
+      font-weight: bold;
+      transition: 0.3s;
+      display: inline-block;
+    }
+    
+    nav a:hover {
+      color: #ffe4b5;
+      text-decoration: underline;
+    }
+
+    .feature-card {
+      background: white;
+      padding: 30px;
+      border-radius: 10px;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+      transition: 0.3s;
+    }
+    
+    .feature-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 8px 12px rgba(0,0,0,0.2);
+    }
+    
+    .feature-card h3 {
+      color: #d2691e;
+      margin-bottom: 15px;
+      font-size: 22px;
+    }
+
+    .testimonial-card {
+      background: white;
+      padding: 25px;
+      border-radius: 10px;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+      border-left: 4px solid #d2691e;
+    }
+
+    .testimonial-card p {
+      color: #666;
+      margin-bottom: 15px;
+      font-style: italic;
+    }
+
+    .testimonial-author {
+      color: #d2691e;
+      font-weight: bold;
+      margin-bottom: 5px;
+    }
+  </style>
+</head>
+<body class="h-full bg-cream overflow-auto" style="font-family: 'Nunito', sans-serif;">
+  
+  <!-- Navigation -->
+  <nav>
+    <a href="#home">🏠 Home</a>
+    <a href="#orders">🍰 Orders</a>
+    <a href="#schedule">📅 Schedule</a>
+    <a href="#about">ℹ️ About</a>
+    <a href="#contact">📞 Contact</a>
+  </nav>
+
+  <div id="app-container" class="w-full min-h-full">
+    
+    <!-- Hero Section -->
+    <header id="home" class="relative overflow-hidden bg-gradient-to-br from-softPink via-cream to-skyBlue px-4 py-12 md:py-20">
+      <div class="absolute top-4 left-4 text-4xl float-animation" style="animation-delay: 0s;">🎂</div>
+      <div class="absolute top-8 right-8 text-3xl float-animation" style="animation-delay: 0.5s;">🧁</div>
+      <div class="absolute bottom-8 left-12 text-2xl float-animation" style="animation-delay: 1s;">🥧</div>
+      <div class="absolute bottom-4 right-4 text-3xl float-animation" style="animation-delay: 1.5s;">🍰</div>
+      
+      <div class="max-w-4xl mx-auto text-center relative z-10">
+        <div class="mb-6">
+          <div class="inline-flex items-center justify-center w-20 h-20 rounded-full bg-white shadow-lg mb-4">
+            <span class="text-4xl">👩‍🍳</span>
+          </div>
+          <h2 class="text-warmBrown text-lg font-semibold tracking-wide">🍞 SWEET BAKERY</h2>
+        </div>
+        
+        <h1 class="text-4xl md:text-6xl font-bold text-warmBrown mb-6 leading-tight" style="font-family: 'Playfair Display', serif;">
+          Fresh Baked Goodness Delivered to Your Door
+        </h1>
+        
+        <p class="text-xl md:text-2xl text-warmBrown/80 mb-8 max-w-2xl mx-auto">
+          Premium quality cakes, pastries & bread delivered fresh daily! 🥐
+        </p>
+        
+        <div class="flex flex-col sm:flex-row gap-4 justify-center">
+          <button class="big-button bg-blush text-white px-8 py-4 rounded-full text-xl font-bold shadow-lg hover:shadow-xl hover:bg-pink-400">
+            🍰 Order Now
+          </button>
+          <a href="#orders" class="big-button bg-white text-warmBrown px-8 py-4 rounded-full text-xl font-bold shadow-lg hover:shadow-xl border-2 border-blush">
+            📋 View Menu
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <!-- Features Section -->
+    <section class="px-4 py-12 bg-white">
+      <div class="max-w-6xl mx-auto">
+        <h2 class="text-3xl md:text-4xl font-bold text-center text-warmBrown mb-12" style="font-family: 'Playfair Display', serif;">
+          Why Choose Sweet Bakery?
+        </h2>
+        
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div class="feature-card">
+            <h3>🍞 Fresh Daily</h3>
+            <p class="text-warmBrown/70">Every item baked fresh using premium ingredients. No preservatives!</p>
+          </div>
+          
+          <div class="feature-card">
+            <h3>⚡ Quick Delivery</h3>
+            <p class="text-warmBrown/70">Get your orders delivered within 1-2 hours to your doorstep.</p>
+          </div>
+          
+          <div class="feature-card">
+            <h3>💳 Easy Payment</h3>
+            <p class="text-warmBrown/70">UPI, Card, and Cash on Delivery options available.</p>
+          </div>
+
+          <div class="feature-card">
+            <h3>🎂 Customization</h3>
+            <p class="text-warmBrown/70">Want something special? We customize cakes for your occasions!</p>
+          </div>
+          
+          <div class="feature-card">
+            <h3>📍 Wide Delivery</h3>
+            <p class="text-warmBrown/70">We deliver across the city with reasonable delivery charges.</p>
+          </div>
+          
+          <div class="feature-card">
+            <h3>☎️ 24/7 Support</h3>
+            <p class="text-warmBrown/70">Our team is always ready to help with your orders and queries.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+    
+    <!-- Today's Orders Section -->
+    <section class="px-4 py-12 bg-gradient-to-br from-softPink/50 to-skyBlue/30">
+      <div class="max-w-6xl mx-auto">
+        <div class="text-center mb-8">
+          <span class="text-4xl mb-2 block">📅</span>
+          <h2 id="todays-bakes-title" class="text-3xl md:text-4xl font-bold text-warmBrown" style="font-family: 'Playfair Display', serif;">
+            Today's Fresh Bakes
+          </h2>
+          <p class="text-warmBrown/70 mt-2">Your active orders at a glance 👀</p>
+        </div>
+        
+        <div id="bakes-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div class="cake-card bg-gradient-to-br from-gray-50 to-gray-100 rounded-3xl p-5 shadow-lg border-2 border-dashed border-gray-300 flex flex-col items-center justify-center cursor-pointer hover:border-blush hover:bg-softPink/30">
+            <span class="text-5xl mb-3">➕</span>
+            <p class="font-bold text-warmBrown/70 text-lg">Add Your First Order</p>
+            <p class="text-warmBrown/50 text-sm">Scroll down to add orders!</p>
+          </div>
+        </div>
+      </div>
+    </section>
+    
+    <!-- Quick Add Order Section -->
+    <section id="orders" class="px-4 py-12 bg-white">
+      <div class="max-w-2xl mx-auto">
+        <div class="text-center mb-8">
+          <span class="text-4xl mb-2 block">⚡</span>
+          <h2 id="quick-add-title" class="text-3xl md:text-4xl font-bold text-warmBrown" style="font-family: 'Playfair Display', serif;">
+            Quick Add Order
+          </h2>
+          <p class="text-warmBrown/70 mt-2">Just 4 taps – we auto-calculate the price! 👆</p>
+        </div>
+        
+        <div class="bg-gradient-to-br from-softPink/30 to-skyBlue/30 rounded-3xl p-6 md:p-8 shadow-xl">
+          
+          <!-- Cake Type -->
+          <div class="mb-5">
+            <label class="block text-warmBrown font-bold mb-2 text-lg">🎂 Cake Type</label>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+              <button class="big-button cake-type-btn bg-softPink hover:bg-blush hover:text-white py-4 rounded-xl font-semibold text-warmBrown transition-colors" data-type="Birthday">
+                🎈 Birthday
+              </button>
+              <button class="big-button cake-type-btn bg-softPink hover:bg-blush hover:text-white py-4 rounded-xl font-semibold text-warmBrown transition-colors" data-type="Wedding">
+                💒 Wedding
+              </button>
+              <button class="big-button cake-type-btn bg-softPink hover:bg-blush hover:text-white py-4 rounded-xl font-semibold text-warmBrown transition-colors" data-type="Cupcakes">
+                🧁 Cupcakes
+              </button>
+              <button class="big-button cake-type-btn bg-softPink hover:bg-blush hover:text-white py-4 rounded-xl font-semibold text-warmBrown transition-colors" data-type="Pastries">
+                🥐 Pastries
+              </button>
+            </div>
+          </div>
+          
+          <!-- Size -->
+          <div class="mb-5">
+            <label class="block text-warmBrown font-bold mb-2 text-lg">📏 Size</label>
+            <div class="grid grid-cols-4 gap-3">
+              <button class="big-button size-btn bg-skyBlue/50 hover:bg-skyBlue py-4 rounded-xl font-semibold text-warmBrown transition-colors" data-size="6\"">
+                6"
+              </button>
+              <button class="big-button size-btn bg-skyBlue/50 hover:bg-skyBlue py-4 rounded-xl font-semibold text-warmBrown transition-colors" data-size="8\"">
+                8"
+              </button>
+              <button class="big-button size-btn bg-skyBlue/50 hover:bg-skyBlue py-4 rounded-xl font-semibold text-warmBrown transition-colors" data-size="10\"">
+                10"
+              </button>
+              <button class="big-button size-btn bg-skyBlue/50 hover:bg-skyBlue py-4 rounded-xl font-semibold text-warmBrown transition-colors" data-size="12\"">
+                12"
+              </button>
+            </div>
+          </div>
+          
+          <!-- Pickup Date -->
+          <div class="mb-5">
+            <label class="block text-warmBrown font-bold mb-2 text-lg">📅 Pickup Date</label>
+            <input id="pickup-date" type="date" class="w-full py-4 px-5 rounded-xl border-2 border-gray-200 focus:border-blush focus:outline-none text-warmBrown text-lg bg-white">
+          </div>
+          
+          <!-- Customer Name -->
+          <div class="mb-5">
+            <label class="block text-warmBrown font-bold mb-2 text-lg">👤 Customer Name</label>
+            <input id="customer-name" type="text" placeholder="Enter customer name" class="w-full py-4 px-5 rounded-xl border-2 border-gray-200 focus:border-blush focus:outline-none text-warmBrown text-lg bg-white">
+          </div>
+          
+          <!-- Customer Phone -->
+          <div class="mb-5">
+            <label class="block text-warmBrown font-bold mb-2 text-lg">📱 Phone Number</label>
+            <input id="customer-phone" type="tel" placeholder="Enter phone number" class="w-full py-4 px-5 rounded-xl border-2 border-gray-200 focus:border-blush focus:outline-none text-warmBrown text-lg bg-white">
+          </div>
+          
+          <!-- Customer Email -->
+          <div class="mb-6">
+            <label class="block text-warmBrown font-bold mb-2 text-lg">✉️ Email</label>
+            <input id="customer-email" type="email" placeholder="Enter email address" class="w-full py-4 px-5 rounded-xl border-2 border-gray-200 focus:border-blush focus:outline-none text-warmBrown text-lg bg-white">
+          </div>
+          
+          <!-- Submit Button -->
+          <button id="add-order-btn" class="big-button w-full bg-gradient-to-r from-emerald-400 to-green-500 text-white py-5 rounded-2xl text-2xl font-bold shadow-lg hover:shadow-xl">
+            ✅ Add Order
+          </button>
+          
+        </div>
+      </div>
+    </section>
+    
+    <!-- Payments Tracker Section -->
+    <section class="px-4 py-12 bg-gradient-to-br from-softPink/50 to-skyBlue/30">
+      <div class="max-w-2xl mx-auto">
+        <div class="text-center mb-8">
+          <span class="text-4xl mb-2 block">💰</span>
+          <h2 id="payments-title" class="text-3xl md:text-4xl font-bold text-warmBrown" style="font-family: 'Playfair Display', serif;">
+            Payments Tracker
+          </h2>
+          <p class="text-warmBrown/70 mt-2">Manage payments & track status ✨</p>
+        </div>
+        
+        <div id="payments-list" class="space-y-4">
+          <div class="text-center text-warmBrown/50 py-8 bg-white rounded-2xl">
+            <p class="text-lg">No orders added yet. Create one above! 👆</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Schedule Section -->
+    <section id="schedule" class="px-4 py-12 bg-white">
+      <div class="max-w-4xl mx-auto">
+        <div class="text-center mb-8">
+          <span class="text-4xl mb-2 block">⏰</span>
+          <h2 class="text-3xl md:text-4xl font-bold text-warmBrown" style="font-family: 'Playfair Display', serif;">
+            Bakery Hours & Delivery
+          </h2>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+          <div class="feature-card">
+            <h3>📅 Monday - Friday</h3>
+            <p class="text-warmBrown/70 mb-2">
+              <strong>Shop:</strong> 7:00 AM - 9:00 PM<br>
+              <strong>Delivery:</strong> 10:00 AM - 8:00 PM
+            </p>
+            <span class="inline-block bg-green-100 text-green-800 px-3 py-1 rounded-full text-sm font-bold">✅ OPEN</span>
+          </div>
+
+          <div class="feature-card">
+            <h3>🎉 Saturday & Sunday</h3>
+            <p class="text-warmBrown/70 mb-2">
+              <strong>Shop:</strong> 8:00 AM - 10:00 PM<br>
+              <strong>Delivery:</strong> 9:00 AM - 9:00 PM
+            </p>
+            <span class="inline-block bg-green-100 text-green-800 px-3 py-1 rounded-full text-sm font-bold">✅ OPEN</span>
+          </div>
+
+          <div class="feature-card">
+            <h3>🚚 Delivery Zones</h3>
+            <p class="text-warmBrown/70 mb-2">
+              <strong>Zone 1:</strong> 30-45 mins (₹30)<br>
+              <strong>Zone 2:</strong> 45-60 mins (₹30)<br>
+              <strong>Zone 3:</strong> 60-90 mins (₹50)
+            </p>
+          </div>
+
+          <div class="feature-card">
+            <h3>📦 Minimum Order</h3>
+            <p class="text-warmBrown/70 mb-2">
+              <strong>Min:</strong> ₹200<br>
+              <strong>Free Delivery:</strong> Orders above ₹500
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Testimonials Section -->
+    <section id="about" class="px-4 py-12 bg-gradient-to-br from-softPink/50 to-skyBlue/30">
+      <div class="max-w-4xl mx-auto">
+        <div class="text-center mb-8">
+          <span class="text-4xl mb-2 block">⭐</span>
+          <h2 class="text-3xl md:text-4xl font-bold text-warmBrown" style="font-family: 'Playfair Display', serif;">
+            What Our Customers Say
+          </h2>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+          <div class="testimonial-card">
+            <p>"The quality of cakes is amazing! Always fresh and delivered on time. Highly recommended!"</p>
+            <div class="testimonial-author">- Priya Sharma</div>
+            <div class="text-yellow-400">⭐⭐⭐⭐⭐</div>
+          </div>
+
+          <div class="testimonial-card">
+            <p>"Best bakery in town! The custom birthday cake was perfect. Will order again!"</p>
+            <div class="testimonial-author">- Raj Patel</div>
+            <div class="text-yellow-400">⭐⭐⭐⭐⭐</div>
+          </div>
+
+          <div class="testimonial-card">
+            <p>"Love the pastries! They're fresh, delicious, and affordable. Customer service is excellent."</p>
+            <div class="testimonial-author">- Neha Gupta</div>
+            <div class="text-yellow-400">⭐⭐⭐⭐⭐</div>
+          </div>
+
+          <div class="testimonial-card">
+            <p>"Ordered for my wedding and the cakes were absolutely stunning and tasty!"</p>
+            <div class="testimonial-author">- Arun Singh</div>
+            <div class="text-yellow-400">⭐⭐⭐⭐⭐</div>
+          </div>
+        </div>
+      </div>
+    </section>
+    
+    <!-- Contact Section -->
+    <section id="contact" class="px-4 py-12 bg-white">
+      <div class="max-w-4xl mx-auto">
+        <div class="text-center mb-8">
+          <span class="text-4xl mb-2 block">📞</span>
+          <h2 class="text-3xl md:text-4xl font-bold text-warmBrown" style="font-family: 'Playfair Display', serif;">
+            Get in Touch
+          </h2>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
+          <div class="feature-card text-center">
+            <h3>📞 Phone</h3>
+            <p class="text-warmBrown/70 mb-3">
+              <a href="tel:+919876543210" class="text-blush hover:underline font-bold">+91 9876543210</a>
+            </p>
+            <p class="text-sm text-warmBrown/60">Mon-Fri: 7 AM - 9 PM</p>
+          </div>
+
+          <div class="feature-card text-center">
+            <h3>✉️ Email</h3>
+            <p class="text-warmBrown/70 mb-3">
+              <a href="mailto:bakery@example.com" class="text-blush hover:underline font-bold">bakery@example.com</a>
+            </p>
+            <p class="text-sm text-warmBrown/60">Response within 24 hours</p>
+          </div>
+
+          <div class="feature-card text-center">
+            <h3>📍 Location</h3>
+            <p class="text-warmBrown/70 mb-3 text-sm">
+              Sweet Bakery<br>
+              123 Main Street<br>
+              Downtown Market
+            </p>
+          </div>
+        </div>
+
+        <div class="mt-8 text-center">
+          <h3 class="text-2xl font-bold text-warmBrown mb-4">Follow Us</h3>
+          <div class="flex justify-center gap-4">
+            <a href="#" class="text-4xl hover:scale-110 transition">📷</a>
+            <a href="#" class="text-4xl hover:scale-110 transition">f</a>
+            <a href="#" class="text-4xl hover:scale-110 transition">𝕏</a>
+            <a href="#" class="text-4xl hover:scale-110 transition">▶️</a>
+          </div>
+        </div>
+      </div>
+    </section>
+    
+    <!-- Footer -->
+    <footer class="px-4 py-12 bg-gradient-to-br from-warmBrown to-amber-900 text-white">
+      <div class="max-w-4xl mx-auto text-center">
+        
+        <div class="mb-8">
+          <span class="text-5xl mb-4 block">👩‍🍳</span>
+          <h3 class="text-2xl font-bold mb-2" style="font-family: 'Playfair Display', serif;">Sweet Bakery</h3>
+          <p class="text-white/80">Fresh baked goodness delivered to your doorstep!</p>
+        </div>
+        
+        <div class="flex flex-col sm:flex-row gap-4 justify-center mb-8">
+          <button class="big-button bg-white text-warmBrown px-8 py-4 rounded-full text-lg font-bold shadow-lg hover:shadow-xl">
+            🍰 Order Now
+          </button>
+          <button class="big-button bg-blush text-white px-8 py-4 rounded-full text-lg font-bold shadow-lg hover:shadow-xl">
+            📞 Contact Us
+          </button>
+        </div>
+        
+        <div class="border-t border-white/20 pt-6">
+          <p class="text-white/60 text-sm">
+            Made with 🧁 for everyone who loves fresh bakes<br>
+            © 2026 Sweet Bakery. All rights reserved.
+          </p>
+        </div>
+        
+      </div>
+    </footer>
+    
+  </div>
+  
+  <!-- Modal for order confirmation -->
+  <div id="contact-modal" class="modal-backdrop">
+    <div class="bg-white rounded-3xl p-8 max-w-sm w-full mx-4 shadow-2xl">
+      <h3 class="text-2xl font-bold text-warmBrown mb-4" style="font-family: 'Playfair Display', serif;">Confirm Order</h3>
+      <div id="modal-content" class="text-warmBrown/80 mb-6"></div>
+      <div class="flex gap-3">
+        <button id="confirm-btn" class="flex-1 big-button bg-emerald-400 text-white py-3 rounded-xl font-bold">
+          ✅ Confirm
+        </button>
+        <button id="cancel-btn" class="flex-1 big-button bg-gray-300 text-warmBrown py-3 rounded-xl font-bold">
+          ✏️ Edit
+        </button>
+      </div>
+    </div>
+  </div>
+  
+  <script>
+    let orders = [];
+    let selectedCakeType = '';
+    let selectedSize = '';
+    
+    // Pricing based on cake type and size
+    const prices = {
+      'Birthday': { '6"': 800, '8"': 1200, '10"': 1600, '12"': 2000 },
+      'Wedding': { '6"': 1200, '8"': 1800, '10"': 2400, '12"': 3200 },
+      'Cupcakes': { '6"': 500, '8"': 700, '10"': 900, '12"': 1100 },
+      'Pastries': { '6"': 600, '8"': 900, '10"': 1200, '12"': 1500 }
+    };
+    
+    // Cake type selection
+    document.querySelectorAll('.cake-type-btn').forEach(btn => {
+      btn.addEventListener('click', function() {
+        document.querySelectorAll('.cake-type-btn').forEach(b => b.classList.remove('bg-blush', 'text-white'));
+        this.classList.add('bg-blush', 'text-white');
+        selectedCakeType = this.dataset.type;
+      });
+    });
+    
+    // Size selection
+    document.querySelectorAll('.size-btn').forEach(btn => {
+      btn.addEventListener('click', function() {
+        document.querySelectorAll('.size-btn').forEach(b => b.classList.remove('bg-skyBlue'));
+        this.classList.add('bg-skyBlue');
+        selectedSize = this.dataset.size;
+      });
+    });
+    
+    function getPrice(cakeType, size) {
+      return prices[cakeType]?.[size] || 0;
+    }
+    
+    // Add order button
+    document.getElementById('add-order-btn').addEventListener('click', function() {
+      const name = document.getElementById('customer-name').value.trim();
+      const phone = document.getElementById('customer-phone').value.trim();
+      const email = document.getElementById('customer-email').value.trim();
+      const date = document.getElementById('pickup-date').value;
+      
+      if (!selectedCakeType) {
+        showToast('🎂 Please select a cake type!', 'error');
+        return;
+      }
+      if (!selectedSize) {
+        showToast('📏 Please select a size!', 'error');
+        return;
+      }
+      if (!date) {
+        showToast('📅 Please select a pickup date!', 'error');
+        return;
+      }
+      if (!name) {
+        showToast('👤 Please enter customer name!', 'error');
+        return;
+      }
+      if (!phone) {
+        showToast('📱 Please enter phone number!', 'error');
+        return;
+      }
+      if (!email) {
+        showToast('✉️ Please enter email!', 'error');
+        return;
+      }
+      
+      const price = getPrice(selectedCakeType, selectedSize);
+      
+      // Show confirmation modal
+      const modalContent = document.getElementById('modal-content');
+      modalContent.innerHTML = `
+        <div class="space-y-2 text-sm">
+          <p><strong>Order:</strong> ${selectedCakeType} (${selectedSize})</p>
+          <p><strong>Pickup:</strong> ${new Date(date).toLocaleDateString()}</p>
+          <p><strong>Customer:</strong> ${name}</p>
+          <p><strong>Phone:</strong> ${phone}</p>
+          <p><strong>Email:</strong> ${email}</p>
+          <p class="text-lg font-bold text-emerald-600"><strong>Price:</strong> ₹${price}</p>
+        </div>
+      `;
+      
+      document.getElementById('contact-modal').classList.add('active');
+      
+      document.getElementById('confirm-btn').onclick = function() {
+        document.getElementById('contact-modal').classList.remove('active');
+        
+        const newOrder = {
+          id: Date.now().toString(),
+          customer_name: name,
+          customer_phone: phone,
+          customer_email: email,
+          cake_type: selectedCakeType,
+          size: selectedSize,
+          pickup_date: date,
+          price: price,
+          status: 'Pending',
+          created_at: new Date().toISOString()
+        };
+        
+        orders.push(newOrder);
+        localStorage.setItem('orders', JSON.stringify(orders));
+        
+        clearForm();
+        renderBakesGrid();
+        renderPayments();
+        showToast('🎉 Order added successfully!', 'success');
+      };
+      
+      document.getElementById('cancel-btn').onclick = function() {
+        document.getElementById('contact-modal').classList.remove('active');
+      };
+    });
+    
+    function clearForm() {
+      document.getElementById('customer-name').value = '';
+      document.getElementById('customer-phone').value = '';
+      document.getElementById('customer-email').value = '';
+      document.getElementById('pickup-date').value = '';
+      selectedCakeType = '';
+      selectedSize = '';
+      document.querySelectorAll('.cake-type-btn').forEach(b => b.classList.remove('bg-blush', 'text-white'));
+      document.querySelectorAll('.size-btn').forEach(b => b.classList.remove('bg-skyBlue'));
+    }
+    
+    function renderBakesGrid() {
+      const grid = document.getElementById('bakes-grid');
+      
+      if (orders.length === 0) {
+        grid.innerHTML = `
+          <div class="cake-card bg-gradient-to-br from-gray-50 to-gray-100 rounded-3xl p-5 shadow-lg border-2 border-dashed border-gray-300 flex flex-col items-center justify-center col-span-full">
+            <span class="text-5xl mb-3">➕</span>
+            <p class="font-bold text-warmBrown/70 text-lg">Add Your First Order</p>
+            <p class="text-warmBrown/50 text-sm">Scroll down to add orders!</p>
+          </div>
+        `;
+        return;
+      }
+      
+      grid.innerHTML = orders.map(order => {
+        const pickupDate = new Date(order.pickup_date);
+        const today = new Date();
+        const isToday = pickupDate.toDateString() === today.toDateString();
+        const isTomorrow = pickupDate.toDateString() === new Date(today.getTime() + 24*60*60*1000).toDateString();
+        const isUrgent = pickupDate.getTime() - today.getTime() < 2*60*60*1000 && pickupDate > today;
+        
+        let urgencyClass = '';
+        let urgencyLabel = '';
+        if (isUrgent) {
+          urgencyClass = 'from-red-50 to-red-100 border-l-red-400';
+          urgencyLabel = '🔥 URGENT';
+        } else if (isToday) {
+          urgencyClass = 'from-amber-50 to-yellow-100 border-l-amber-400';
+          urgencyLabel = '☀️ TODAY';
+        } else if (isTomorrow) {
+          urgencyClass = 'from-green-50 to-emerald-100 border-l-emerald-400';
+          urgencyLabel = '🌿 TOMORROW';
+        } else {
+          urgencyClass = 'from-blue-50 to-sky-100 border-l-blue-400';
+          urgencyLabel = '📆 SCHEDULED';
+        }
+        
+        const emojiMap = {
+          'Birthday': '🎈',
+          'Wedding': '💒',
+          'Cupcakes': '🧁',
+          'Pastries': '🥐'
+        };
+        
+        return `
+          <div class="cake-card bg-gradient-to-br ${urgencyClass} rounded-3xl p-5 shadow-lg border-l-4">
+            <div class="flex items-start justify-between mb-3">
+              <span class="bg-opacity-80 text-white px-3 py-1 rounded-full text-sm font-bold ${isUrgent ? 'bg-red-400 pulse-urgent' : isToday ? 'bg-amber-400' : isTomorrow ? 'bg-emerald-400' : 'bg-blue-400'}">
+                ${urgencyLabel}
+              </span>
+              <span class="text-2xl">${emojiMap[order.cake_type] || '🎂'}</span>
+            </div>
+            <div class="bg-white/60 rounded-2xl h-32 flex items-center justify-center mb-4">
+              <span class="text-5xl">${emojiMap[order.cake_type] || '🎂'}</span>
+            </div>
+            <h3 class="font-bold text-warmBrown text-lg">${order.customer_name}</h3>
+            <p class="text-warmBrown/70 text-sm">${order.cake_type} • ${order.size} • ₹${order.price}</p>
+            <div class="mt-3 flex items-center justify-between">
+              <span class="text-warmBrown/80 text-sm font-semibold">📅 ${pickupDate.toLocaleDateString()}</span>
+              <button class="w-12 h-12 bg-white rounded-full shadow flex items-center justify-center text-xl hover:scale-110 transition-transform delete-order-btn" data-id="${order.id}">
+                🗑️
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+      
+      document.querySelectorAll('.delete-order-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+          const orderId = this.dataset.id;
+          orders = orders.filter(o => o.id !== orderId);
+          localStorage.setItem('orders', JSON.stringify(orders));
+          renderBakesGrid();
+          renderPayments();
+          showToast('✅ Order deleted', 'success');
+        });
+      });
+    }
+    
+    function renderPayments() {
+      const list = document.getElementById('payments-list');
+      
+      if (orders.length === 0) {
+        list.innerHTML = `
+          <div class="text-center text-warmBrown/50 py-8 bg-white rounded-2xl">
+            <p class="text-lg">No orders added yet. Create one above! 👆</p>
+          </div>
+        `;
+        return;
+      }
+      
+      list.innerHTML = orders.map((order, index) => {
+        const isPaid = order.status === 'Paid';
+        return `
+          <div class="bg-gradient-to-r ${isPaid ? 'from-green-50 to-emerald-50' : 'from-amber-50 to-yellow-50'} rounded-2xl p-5 shadow-md flex flex-col sm:flex-row sm:items-center gap-4">
+            <div class="flex-1">
+              <h3 class="font-bold text-warmBrown text-lg">${order.customer_name}</h3>
+              <p class="text-warmBrown/70">₹${order.price} • ${order.cake_type} (${order.size})</p>
+            </div>
+            <div class="flex items-center gap-3">
+              <button class="toggle-payment-btn ${isPaid ? 'bg-emerald-400' : 'bg-amber-400'} text-white px-4 py-2 rounded-full font-bold hover:opacity-90 transition-opacity" data-index="${index}">
+                ${isPaid ? '✅ PAID' : '⏳ PENDING'}
+              </button>
+              <button class="w-12 h-12 bg-white rounded-full shadow flex items-center justify-center hover:scale-110 transition-transform">
+                📷
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+      
+      document.querySelectorAll('.toggle-payment-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+          const index = this.dataset.index;
+          orders[index].status = orders[index].status === 'Paid' ? 'Pending' : 'Paid';
+          localStorage.setItem('orders', JSON.stringify(orders));
+          renderPayments();
+        });
+      });
+    }
+    
+    function showToast(message, type = 'success') {
+      const toast = document.createElement('div');
+      toast.className = 'toast';
+      toast.textContent = message;
+      toast.style.background = type === 'error' ? '#ef4444' : '#10b981';
+      document.body.appendChild(toast);
+      setTimeout(() => toast.remove(), 3000);
+    }
+    
+    // Initialize
+    const savedOrders = localStorage.getItem('orders');
+    if (savedOrders) {
+      orders = JSON.parse(savedOrders);
+      renderBakesGrid();
+      renderPayments();
+    }
+  </script>
+  
+</body>
+</html>
